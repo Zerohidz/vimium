@@ -96,7 +96,11 @@ const HUD = {
     this.findModeShown = (async () => {
       await DomUtils.documentComplete();
       await this.init();
-      await this.hudUI.show({ name: "showFindMode", reverse: findMode?.options.reverse });
+      await this.hudUI.show({
+        name: "showFindMode",
+        reverse: findMode?.options.reverse,
+        isRegex: Settings.get("regexFindMode"),
+      });
       this.tween.fade(1.0, 150);
     })();
     return this.findModeShown;
@@ -117,13 +121,19 @@ const HUD = {
     // NOTE(mrmr1993): On Firefox, window.find moves the window focus away from the HUD. We use
     // postFindFocus to put it back, so the user can continue typing.
     this.findMode.findInPlace(data.query, {
-      "postFindFocus": this.hudUI.iframeElement.contentWindow,
+      postFindFocus: this.hudUI.iframeElement.contentWindow,
+      regexOverride: data.regexOverride,
     });
 
     // Show the number of matches in the HUD UI.
     const matchCount = FindMode.query.parsedQuery.length > 0 ? FindMode.query.matchCount : 0;
     const showMatchText = FindMode.query.rawQuery.length > 0;
-    this.hudUI.postMessage({ name: "updateMatchesCount", matchCount, showMatchText });
+    this.hudUI.postMessage({
+      name: "updateMatchesCount",
+      matchCount,
+      showMatchText,
+      isRegex: FindMode.query.isRegex,
+    });
   },
 
   // Hide the HUD.

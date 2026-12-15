@@ -34,15 +34,12 @@ async function shell(procName, argsArray = []) {
   }
 }
 
-// manifest.json holds keys for both Chrome and Firefox, so that it loads unpacked in both during
-// development. These two functions return a copy of it with only the keys for one browser, for its
-// store build.
+// Chrome loads the source manifest unpacked. These helpers prepare the browser-specific manifests.
 
 function createChromeManifest(manifest) {
   manifest = structuredClone(manifest);
   const firefoxOnlyPermissions = ["clipboardRead", "clipboardWrite"];
   manifest.permissions = manifest.permissions.filter((p) => !firefoxOnlyPermissions.includes(p));
-  delete manifest.background.scripts;
   delete manifest.browser_specific_settings;
   delete manifest.action.default_area;
   return manifest;
@@ -53,6 +50,7 @@ function createFirefoxManifest(manifest) {
 
   // The favicon permission is not yet supported by Firefox.
   manifest.permissions = manifest.permissions.filter((p) => p != "favicon");
+  manifest.background.scripts = [manifest.background.service_worker];
   delete manifest.background.service_worker;
 
   // Firefox supports SVG icons.
@@ -180,6 +178,7 @@ async function buildStorePackage() {
     "MIT-LICENSE.txt",
     "build_scripts",
     "dist",
+    "generated_images",
     "make.js",
     "deno.json",
     "deno.lock",
@@ -237,8 +236,8 @@ async function buildStorePackage() {
 
   // Build the Chrome Store dev package.
   await writeDistManifest(Object.assign({}, chromeManifest, {
-    name: "Vimium Canary",
-    description: "This is the development branch of Vimium (it is beta software).",
+    name: `${chromeManifest.name} Canary`,
+    description: `Development build of ${chromeManifest.name}.`,
   }));
   await shell("bash", [
     "-c",
@@ -501,7 +500,20 @@ drake.desc(
   "Launches Firefox with a dev profile and Vimium installed, or reloads Vimium if it's running",
 );
 drake.task("run-firefox-dev", [], async () => {
-  await firefoxDev.run(projectPath);
+  const extensionDir = path.join(projectPath, "dist/firefox-dev");
+  await Deno.mkdir(extensionDir, { recursive: true });
+  await shell("rsync", [
+    "-r",
+    "--delete",
+    "--exclude=.git",
+    "--exclude=dist",
+    "--exclude=generated_images",
+    projectPath,
+    extensionDir,
+  ]);
+  const manifest = createFirefoxManifest(await parseManifestFile());
+  await Deno.writeTextFile(path.join(extensionDir, "manifest.json"), JSON.stringify(manifest, null, 2));
+  await firefoxDev.run(extensionDir);
 });
 
 drake.desc("Enable the git hooks in .githooks, e.g. the pre-push hook which runs `check`");

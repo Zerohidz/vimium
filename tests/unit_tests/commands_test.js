@@ -33,6 +33,22 @@ context("KeyMappingsParser", () => {
     assert.equal({ "a": "b" }, keyToMappedKey);
   });
 
+  should("load Turkish Q command keys and honor later custom mappings", () => {
+    const config = "langmap turkish-q\nmapKey ş x\nunmap ç";
+    const { keyToMappedKey, validationErrors } = commands.KeyMappingsParser.parse(config);
+    assert.equal([], validationErrors);
+    assert.equal("i", keyToMappedKey["ı"]);
+    assert.equal("'", keyToMappedKey["i"]);
+    assert.equal("/", keyToMappedKey["."]);
+    assert.equal("?", keyToMappedKey[":"]);
+    assert.equal('"', keyToMappedKey["İ"]);
+    assert.equal("\\", keyToMappedKey[","]);
+    assert.equal("<c-[>", keyToMappedKey["<c-ğ>"]);
+    assert.equal("x", keyToMappedKey["ş"]);
+    assert.equal(undefined, keyToMappedKey["ç"]);
+    assert.equal(1, getErrors("langmap turkish-f").length);
+  });
+
   should("handle unmap statements", () => {
     const input = "mapkey a b \n unmap a";
     const { keyToMappedKey } = commands.KeyMappingsParser.parse(input);
@@ -203,6 +219,45 @@ context("KeyMappingsParser", () => {
 });
 
 context("Validate commands and options data structures", () => {
+  should("install the Turkish Q and Neovim bindings without custom settings", async () => {
+    const getSetting = Settings.get.bind(Settings);
+    let ignoreKeyboardLayout = false;
+    stub(
+      Settings,
+      "get",
+      (key) => key === "ignoreKeyboardLayout" ? ignoreKeyboardLayout : getSetting(key),
+    );
+
+    try {
+      await commands.Commands.loadKeyMappings("");
+      const { keyToRegistryEntry, mapKeyRegistry } = commands.Commands;
+      assert.equal("enterFindMode", keyToRegistryEntry[mapKeyRegistry["."]].command);
+      assert.equal(true, keyToRegistryEntry[mapKeyRegistry[":"]].options.reverse);
+      assert.equal("showHelp", keyToRegistryEntry["g" + mapKeyRegistry[":"]].command);
+      assert.equal("scrollPageDown", keyToRegistryEntry["<c-d>"].command);
+      assert.equal("scrollPageUp", keyToRegistryEntry["<c-u>"].command);
+      assert.equal("goBack", keyToRegistryEntry.h.command);
+      assert.equal("goForward", keyToRegistryEntry.l.command);
+      assert.equal("previousTab", keyToRegistryEntry.H.command);
+      assert.equal("nextTab", keyToRegistryEntry.L.command);
+      assert.equal(undefined, keyToRegistryEntry.J);
+      assert.equal(undefined, keyToRegistryEntry.K);
+      assert.equal("copyCurrentUrl", keyToRegistryEntry["<space>yp"].command);
+
+      await commands.Commands.loadKeyMappings("map ? enterFindMode\nunmap .");
+      assert.equal(undefined, commands.Commands.keyToRegistryEntry["?"].options.reverse);
+      assert.equal(undefined, commands.Commands.mapKeyRegistry["."]);
+
+      ignoreKeyboardLayout = true;
+      await commands.Commands.loadKeyMappings("");
+      assert.equal({}, commands.Commands.mapKeyRegistry);
+      assert.equal("showHelp", commands.Commands.keyToRegistryEntry["g?"].command);
+    } finally {
+      ignoreKeyboardLayout = false;
+      await commands.Commands.loadKeyMappings("");
+    }
+  });
+
   should("have either noRepeat or repeatLimit, but not both", () => {
     for (const command of allCommands.list) {
       const validProperties = !(command.noRepeat && command.repeatLimit);

@@ -83,6 +83,10 @@ globalThis.chrome = {
     return this._manifest;
   },
 
+  commands: {
+    onCommand: { addListener() {} },
+  },
+
   runtime: {
     getURL() {
       return "";

@@ -33,6 +33,27 @@ const namedKey = "(?:[a-z][a-z0-9]+)"; // E.g. "left" or "f12" (always two chara
 const modifiedKey = `(?:${modifier}+(?:.|${namedKey}))`; // E.g. "c-*" or "c-left".
 const specialKeyRegexp = new RegExp(`^<(${namedKey}|${modifiedKey})>(.*)`, "i");
 
+const turkishQLangmap = {
+  "ı": "i",
+  "i": "'",
+  "ş": ";",
+  "ğ": "[",
+  "ü": "]",
+  "ö": ",",
+  "ç": ".",
+  "İ": '"',
+  "Ş": ":",
+  "Ğ": "{",
+  "Ü": "}",
+  "Ö": "<",
+  "Ç": ">",
+  ".": "/",
+  ":": "?",
+  ",": "\\",
+  ";": "|",
+  "<c-ğ>": "<c-[>",
+};
+
 // Remove comments and leading/trailing whitespace from a list of lines, and merge lines where the
 // last character on the preceding line is "\".
 function parseLines(text) {
@@ -177,6 +198,14 @@ const KeyMappingsParser = {
           mapKeyRegistry = {};
           break;
         }
+        case "langmap": {
+          if (tokens.length !== 2 || tokens[1] !== "turkish-q") {
+            errors.push(`Expected "langmap turkish-q" in the line: ${line}`);
+            continue;
+          }
+          Object.assign(mapKeyRegistry, turkishQLangmap);
+          break;
+        }
         case "mapkey": {
           if (tokens.length != 3) {
             errors.push(`Incorrect usage for mapKey in the line: ${line}`);
@@ -313,12 +342,15 @@ const Commands = {
     this.keyToRegistryEntry = {};
     this.mapKeyRegistry = {};
 
-    const defaultKeyConfig = Object.keys(defaultKeyMappings).map((key) =>
-      `map ${key} ${defaultKeyMappings[key]}`
-    ).join("\n");
+    const defaultKeyConfig = Object.entries(defaultKeyMappings).map(([key, command]) =>
+      `map ${key} ${command}`
+    );
+    if (!Settings.get("ignoreKeyboardLayout")) {
+      defaultKeyConfig.unshift("langmap turkish-q");
+    }
 
     const parsed = KeyMappingsParser.parse(
-      defaultKeyConfig + "\n" + userKeyMappingsConfigText,
+      [...defaultKeyConfig, userKeyMappingsConfigText].join("\n"),
     );
     this.mapKeyRegistry = parsed.keyToMappedKey;
     this.keyToRegistryEntry = parsed.keyToRegistryEntry;
@@ -417,8 +449,6 @@ const defaultKeyMappings = {
   // Navigating the current page
   "j": "scrollDown",
   "k": "scrollUp",
-  "h": "scrollLeft",
-  "l": "scrollRight",
   "gg": "scrollToTop",
   "G": "scrollToBottom",
   "zH": "scrollToLeft",
@@ -427,9 +457,12 @@ const defaultKeyMappings = {
   "<c-y>": "scrollUp",
   "d": "scrollPageDown",
   "u": "scrollPageUp",
+  "<c-d>": "scrollPageDown",
+  "<c-u>": "scrollPageUp",
   "r": "reload",
   "R": "reload hard",
   "yy": "copyCurrentUrl",
+  "<space>yp": "copyCurrentUrl",
   "p": "openCopiedUrlInCurrentTab",
   "P": "openCopiedUrlInNewTab",
   "gi": "focusInput",
@@ -451,6 +484,7 @@ const defaultKeyMappings = {
 
   // Using find
   "/": "enterFindMode",
+  "?": "enterFindMode reverse",
   "n": "performFind",
   "N": "performBackwardsFind",
   "*": "findSelected",
@@ -465,14 +499,16 @@ const defaultKeyMappings = {
   ":": "Vomnibar.activateCommandSelection",
   "ge": "Vomnibar.activateEditUrl",
   "gE": "Vomnibar.activateEditUrlInNewTab",
+  "gm": "Vomnibar.openMgmIssue",
+  "gM": "Vomnibar.openMosIssue",
 
   // Navigating history
-  "H": "goBack",
-  "L": "goForward",
+  "h": "goBack",
+  "l": "goForward",
 
   // Manipulating tabs
-  "K": "nextTab",
-  "J": "previousTab",
+  "H": "previousTab",
+  "L": "nextTab",
   "gt": "nextTab",
   "gT": "previousTab",
   "^": "visitPreviousTab",
@@ -496,7 +532,7 @@ const defaultKeyMappings = {
   "`": "Marks.activateGotoMode",
 
   // Misc
-  "?": "showHelp",
+  "g?": "showHelp",
   "gs": "toggleViewSource",
 };
 

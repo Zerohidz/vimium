@@ -680,7 +680,9 @@ export class SearchEngine {
 
     const searchUrl = userSearchEngine.url;
 
-    const completions = await completionSearch.complete(searchUrl, queryTermsWithoutKeyword);
+    const completions = Settings.get("enableOnlineSearchSuggestions") === true
+      ? await completionSearch.complete(searchUrl, queryTermsWithoutKeyword)
+      : [];
 
     const makeSuggestion = (query) => {
       const url = UrlUtils.createSearchUrl(query, searchUrl);

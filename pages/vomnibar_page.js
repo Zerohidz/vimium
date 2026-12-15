@@ -11,6 +11,7 @@ import "../lib/settings.js";
 import "../lib/keyboard_utils.js";
 import "../lib/dom_utils.js";
 import "../lib/handler_stack.js";
+import { JiraPanel } from "./jira_panel.js";
 import * as UIComponentMessenger from "./ui_component_messenger.js";
 import * as userSearchEngines from "../background_scripts/user_search_engines.js";
 
@@ -25,6 +26,14 @@ export function reset() {
 export async function activate(options) {
   Utils.assertType(VomnibarShowOptions, options || {});
   await Settings.onLoaded();
+
+  if (ui == null) {
+    ui = new VomnibarUI();
+  }
+  if (options?.jiraProject) {
+    return ui.showJiraPanel(options.jiraProject, options.typedText);
+  }
+  ui.resetJiraPanel();
   userSearchEngines.set(Settings.get("searchEngines"));
 
   const defaults = {
@@ -38,9 +47,6 @@ export async function activate(options) {
 
   options = Object.assign(defaults, options);
 
-  if (ui == null) {
-    ui = new VomnibarUI();
-  }
   ui.setCompleterName(options.completer);
   ui.refreshCompletions();
   ui.setInitialSelectionValue(options.selectFirst ? 0 : -1);
@@ -126,7 +132,19 @@ class VomnibarUI {
   onHidden() {
     this.onHiddenCallback?.();
     this.onHiddenCallback = null;
+    this.resetJiraPanel();
     this.reset();
+  }
+
+  showJiraPanel(project, typedText) {
+    this.reset();
+    this.searchArea.hidden = true;
+    return this.jiraPanel.show(project, typedText);
+  }
+
+  resetJiraPanel() {
+    this.jiraPanel.reset();
+    this.searchArea.hidden = false;
   }
 
   reset() {
@@ -476,6 +494,11 @@ class VomnibarUI {
 
   initDom() {
     this.box = document.getElementById("vomnibar");
+    this.searchArea = this.box.querySelector("#vomnibar-search-area");
+    this.jiraPanel = new JiraPanel(this.box.querySelector("#jira-panel"), {
+      dismiss: () => this.hide(),
+      navigate: (url) => this.hide(() => this.launchUrl(url, true)),
+    });
 
     this.input = this.box.querySelector("input");
     this.input.addEventListener("input", this.onInput);
@@ -484,10 +507,18 @@ class VomnibarUI {
     this.completionList = this.box.querySelector("ul");
     this.completionList.style.display = "";
 
-    globalThis.addEventListener("focus", () => this.input.focus());
+    globalThis.addEventListener("focus", () => {
+      if (this.jiraPanel.active) {
+        this.jiraPanel.focus();
+      } else {
+        this.input.focus();
+      }
+    });
     // A click in the vomnibar itself refocuses the input.
     this.box.addEventListener("click", (event) => {
-      this.input.focus();
+      if (!this.jiraPanel.active) {
+        this.input.focus();
+      }
       return event.stopImmediatePropagation();
     });
     // A click anywhere else hides the vomnibar.

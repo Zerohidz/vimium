@@ -70,11 +70,16 @@ class KeyHandlerMode extends Mode {
       HelpDialog.toggle();
       return this.suppressEvent;
     } else if (isEscape) {
+      // Keep consuming a held Escape after its first keydown clears the highlights.
+      if (!event.repeat) {
+        this.dismissedFindOnEscape = FindMode.clearHighlights();
+      }
+      if (this.dismissedFindOnEscape) {
+        return this.suppressEvent;
+      }
       // Some links stay "open" after clicking, until you mouse off of them, like Wikipedia's link
       // preview popups. If the user types escape, issue a mouseout event here. See #3073.
       HintCoordinator.mouseOutOfLastClickedElement();
-      // Escape also clears the highlights a search leaves on its matches.
-      FindMode.clearHighlights();
       return this.continueBubbling;
     } else if (this.isMappedKey(keyChar)) {
       this.handleKeyChar(keyChar);

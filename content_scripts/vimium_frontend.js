@@ -190,7 +190,7 @@ const checkEnabledAfterURLChange = forTrusted(function (_request) {
   // The URL changing feels like navigation to the user, so reset the scroller (see #3119).
   Scroller.reset();
   if (windowIsFocused()) {
-    checkIfEnabledForUrl();
+    checkIfEnabledForUrl().catch(handleExtensionContextError);
   }
 });
 
@@ -199,6 +199,13 @@ const checkEnabledAfterURLChange = forTrusted(function (_request) {
 // most extension APIs. There is no Chrome API to be notified of this event, so we test for it every
 // time a keystroke is pressed before we act on that keystroke. https://stackoverflow.com/a/64407849
 const extensionHasBeenUnloaded = () => chrome.runtime?.id == null;
+
+function handleExtensionContextError(error) {
+  if (!extensionHasBeenUnloaded()) {
+    throw error;
+  }
+  onUnload();
+}
 
 // Wrapper to install event listeners.  Syntactic sugar.
 function installListener(element, event, callback) {
@@ -241,7 +248,7 @@ const installListeners = Utils.makeIdempotent(function () {
 // Whenever we get the focus, check if we should be enabled.
 const onFocus = forTrusted(function (event) {
   if (event.target === window) {
-    checkIfEnabledForUrl();
+    checkIfEnabledForUrl().catch(handleExtensionContextError);
   }
 });
 
@@ -251,6 +258,9 @@ globalThis.addEventListener("focus", onFocus, true);
 globalThis.addEventListener("hashchange", checkEnabledAfterURLChange, true);
 
 async function initializeOnDomReady() {
+  if (extensionHasBeenUnloaded()) {
+    return onUnload();
+  }
   // Tell the background page we're in the domReady state.
   await chrome.runtime.sendMessage({ handler: "domReady" });
 
@@ -358,6 +368,15 @@ globalThis.lastFocusedInput = (function () {
 })();
 
 const messageHandlers = {
+  runBrowserShortcut({ key }) {
+    if (
+      !document.hasFocus() || document.activeElement?.tagName === "IFRAME" ||
+      DomUtils.isEditable(document.activeElement) || !normalMode?.isMappedKey(key)
+    ) {
+      return;
+    }
+    normalMode.handleKeyChar(key);
+  },
   getFocusStatus(_request, _sender) {
     return {
       focused: windowIsFocused(),
@@ -423,6 +442,9 @@ async function initializePreDomReady() {
   // NOTE(philc): I'm blocking further Vimium initialization on this, for simplicity. If necessary
   // we could allow other tasks to run concurrently.
   await checkIfEnabledForUrl();
+  if (extensionHasBeenUnloaded()) {
+    return onUnload();
+  }
 
   Utils.addChromeRuntimeOnMessageListener(
     Object.keys(messageHandlers),
@@ -432,12 +454,18 @@ async function initializePreDomReady() {
 
 // Check if Vimium should be enabled or not based on the top frame's URL.
 async function checkIfEnabledForUrl() {
+  if (extensionHasBeenUnloaded()) {
+    return onUnload();
+  }
   const promises = [];
   promises.push(chrome.runtime.sendMessage({ handler: "initializeFrame" }));
   if (!Settings.isLoaded()) {
     promises.push(Settings.onLoaded());
   }
   const [response] = await Promise.all(promises);
+  if (extensionHasBeenUnloaded()) {
+    return onUnload();
+  }
 
   isEnabledForUrl = response.isEnabledForUrl;
 
@@ -506,8 +534,8 @@ const HelpDialog = {
 const testEnv = globalThis.window == null;
 if (!testEnv) {
   initWindowIsFocused();
-  initializePreDomReady();
-  DomUtils.documentReady().then(initializeOnDomReady);
+  initializePreDomReady().catch(handleExtensionContextError);
+  DomUtils.documentReady().then(initializeOnDomReady).catch(handleExtensionContextError);
 }
 
 Object.assign(globalThis, {

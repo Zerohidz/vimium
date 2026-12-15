@@ -77,6 +77,7 @@ class PostFindMode extends SuppressPrintable {
       keydown: (event) => {
         if (KeyboardUtils.isEscape(event)) {
           this.exit();
+          FindMode.clearHighlights();
           return this.suppressEvent;
         } else {
           handlerStack.remove();
@@ -169,7 +170,7 @@ class FindMode extends Mode {
     // updateQuery builds the pattern and the list of matches, and makes the first match after the
     // current selection the active one. A backward search replaces that with the last match before
     // where the search started.
-    FindMode.updateQuery(query);
+    FindMode.updateQuery(query, options?.regexOverride);
     if (FindMode.query.backwards) {
       FindMode.selectLastMatchBefore(this.initialRange);
     }
@@ -180,7 +181,7 @@ class FindMode extends Mode {
     FindMode.query.hasResults = FindMode.execute(FindMode.getActiveMatchText(), options);
   }
 
-  static updateQuery(query) {
+  static updateQuery(query, regexOverride) {
     let pattern;
     if (!this.query) {
       this.query = {};
@@ -217,6 +218,8 @@ class FindMode extends Mode {
       },
     );
 
+    this.query.isRegex = regexOverride ?? this.query.isRegex;
+
     // Implement smartcase.
     this.query.ignoreCase = ignoreCase ?? !Utils.hasUpperCase(this.query.parsedQuery);
 
@@ -228,8 +231,10 @@ class FindMode extends Mode {
     try {
       pattern = new RegExp(regexPattern, `g${this.query.ignoreCase ? "i" : ""}`);
     } catch {
-      // If we catch a SyntaxError, assume the user is not done typing yet and return quietly.
-      return;
+      // An incomplete expression should not retain the previous query's matches.
+      this.query.matches = [];
+      this.query.activeMatchIndex = 0;
+      return this.query.matchCount = 0;
     }
 
     this.query.matches = findMatches(pattern);
@@ -353,7 +358,9 @@ class FindMode extends Mode {
 
   // Removes the highlights from the matches, until the next search or n or N.
   static clearHighlights() {
+    const hadHighlights = matchHighlights.activeRange != null;
     matchHighlights.clear();
+    return hadHighlights;
   }
 
   // Repeats the search in its own direction, or in the opposite one if `reverse` is set.

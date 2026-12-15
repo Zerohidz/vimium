@@ -99,8 +99,7 @@ context("find mode", () => {
     await tab.waitFor(async () => (await highlighted()) == 0);
   });
 
-  should("search backward with the reverse option", async ({ tab }) => {
-    await tab.harness.setSettings({ keyMappings: "map ? enterFindMode reverse" });
+  should("search backward with the default Turkish Q binding", async ({ tab }) => {
     await tab.load(`
       <p id="a">needle</p>
       <p id="b">needle</p>
@@ -112,7 +111,7 @@ context("find mode", () => {
     });
     const isSelected = (id) =>
       tab.evaluate((id) => getSelection().anchorNode?.parentElement.id == id, id);
-    await tab.keys("?");
+    await tab.keys(":");
     await tab.waitFor(async () => (await tab.hud())?.findMode);
     assert.equal("?", (await tab.hud()).prompt);
     await tab.type("needle");
@@ -123,5 +122,37 @@ context("find mode", () => {
     await tab.waitFor(() => isSelected("a"));
     await tab.keys("N");
     await tab.waitFor(() => isSelected("b"));
+  });
+
+  should("consume Escape while dismissing find highlights and pass the next press to the page", async ({ tab }) => {
+    await tab.load("<p>needle needle needle</p>");
+    await tab.evaluate(() => {
+      document.body.dataset.escapeEvents = "";
+      const recordEscape = (event) => {
+        if (event.key === "Escape") {
+          document.body.dataset.escapeEvents += `${event.type} `;
+        }
+      };
+      document.addEventListener("keydown", recordEscape);
+      document.addEventListener("keyup", recordEscape);
+    });
+
+    const hasHighlight = () => tab.evaluate(() => CSS.highlights.has("vimium-find-active"));
+    const escapeEvents = () => tab.evaluate(() => document.body.dataset.escapeEvents);
+    await tab.keys(".");
+    await tab.waitFor(async () => (await tab.hud())?.findMode);
+    await tab.type("needle");
+    await tab.waitFor(hasHighlight);
+    await tab.keys("<enter>");
+    await tab.keys("n");
+    await tab.waitFor(() => tab.evaluate(() => getSelection().anchorOffset === 7));
+
+    assert.isTrue(await hasHighlight());
+    await tab.keys("<esc>");
+    assert.isFalse(await hasHighlight());
+    assert.equal("", await escapeEvents());
+
+    await tab.keys("<esc>");
+    assert.equal("keydown keyup ", await escapeEvents());
   });
 });

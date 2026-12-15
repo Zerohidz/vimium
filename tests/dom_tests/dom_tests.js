@@ -1443,6 +1443,26 @@ context("FindMode highlights", () => {
   });
 });
 
+context("FindMode regex toggle", () => {
+  setup(() => {
+    stubSettings("regexFindMode", false);
+    document.getElementById("test-div").textContent = "example1 example2";
+    FindMode.query = { rawQuery: "" };
+  });
+
+  teardown(() => {
+    document.getElementById("test-div").textContent = "";
+  });
+
+  should("re-evaluate the same query when regex mode changes", () => {
+    assert.equal(0, FindMode.updateQuery("example[0-9]", false));
+    assert.equal(2, FindMode.updateQuery("example[0-9]", true));
+    assert.equal(0, FindMode.updateQuery("example[", true));
+    assert.equal([], FindMode.query.matches);
+    assert.equal(0, FindMode.updateQuery("example[0-9]", false));
+  });
+});
+
 context("PostFindMode", () => {
   let postFindMode;
 

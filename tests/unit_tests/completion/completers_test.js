@@ -6,6 +6,7 @@ import "../../../background_scripts/completion/search_engines.js";
 import "../../../background_scripts/completion/search_wrapper.js";
 import * as userSearchEngines from "../../../background_scripts/user_search_engines.js";
 import * as completers from "../../../background_scripts/completion/completers.js";
+import "../../../lib/settings.js";
 import "../../../lib/url_utils.js";
 import * as commands from "../../../background_scripts/commands.js";
 import * as allCommands from "../../../background_scripts/all_commands.js";
@@ -449,6 +450,7 @@ context("SearchEngineCompleter", () => {
   });
 
   should("complete search results using the given completer", async () => {
+    stub(Settings, "get", () => true);
     const googleResults = ["blue", ["blue1", "blue2"]];
     stub(globalThis, "fetch", () => createResponse(JSON.stringify(googleResults)));
     const results = await filterCompleter(completer, ["g", "blue"]);
@@ -456,6 +458,16 @@ context("SearchEngineCompleter", () => {
       [googleSearchUrl + "blue", googleSearchUrl + "blue1", googleSearchUrl + "blue2"],
       results.map((suggestion) => suggestion.url),
     );
+  });
+
+  should("keep the typed search available without requesting online suggestions by default", async () => {
+    stub(Settings, "get", (key) => Settings.defaultOptions[key]);
+    const requests = [];
+    stub(globalThis, "fetch", (url) => requests.push(url));
+
+    const results = await filterCompleter(completer, ["g", "private query"]);
+    assert.equal([], requests);
+    assert.equal([googleSearchUrl + "private%20query"], results.map((suggestion) => suggestion.url));
   });
 });
 

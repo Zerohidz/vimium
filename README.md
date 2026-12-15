@@ -1,11 +1,13 @@
-# Vimium - The Hacker's Browser
+# Z Vimium
 
 Vimium is a browser extension that provides keyboard-based navigation and control of the web in the
 spirit of the Vim editor.
 
 [Watch the demo video](https://www.youtube.com/watch?v=t67Sn0RGK54).
 
-**Installation instructions:**
+Load Z Vimium from source using the [installation instructions](CONTRIBUTING.md#installing-from-source).
+
+**Upstream Vimium store listings:**
 
 * Chrome:
   [Chrome web store](https://chromewebstore.google.com/detail/vimium/dbepggeogbaibhgnhhndojpepiihcmeb)
@@ -13,10 +15,8 @@ spirit of the Vim editor.
   [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/vimium/djmieaghokpkpjfbpelnlkfgfjapaopa)
 * Firefox: [Firefox Add-ons](https://addons.mozilla.org/en-GB/firefox/addon/vimium-ff/)
 
-To install from source, see [here](CONTRIBUTING.md#installing-from-source).
-
-Vimium's Options page can be reached via a link on the help dialog (type `?`) or via the button next
-to Vimium on the extension pages of Chrome and Edge (`chrome://extensions`), or Firefox
+Vimium's Options page can be reached via a link on the help dialog (`g:` on Turkish Q) or via the
+button next to Vimium on the extension pages of Chrome and Edge (`chrome://extensions`), or Firefox
 (`about:addons`).
 
 ## Keyboard Bindings
@@ -25,11 +25,11 @@ Modifier keys are specified as `<c-x>`, `<m-x>`, and `<a-x>` for ctrl+x, meta+x,
 respectively. For shift+x and ctrl-shift-x, just type `X` and `<c-X>`. See the next section for how
 to customize these bindings.
 
-Once you have Vimium installed, you can see this list of key bindings at any time by typing `?`.
+Once you have Vimium installed, type `g:` on Turkish Q to see the list of key bindings.
 
 Navigating the current page:
 
-    ?       show the help dialog for a list of all available keys
+    g?      show the help dialog (g: on Turkish Q)
     h       scroll left
     j       scroll down
     k       scroll up
@@ -112,8 +112,27 @@ Vimium supports command repetition so, for example, hitting `5t` will open 5 tab
 succession. `<Esc>` (or `<c-[>`) will clear any partial commands in the queue and will also exit
 insert and find modes.
 
-There are additional commands which aren't included in this README; refer to the help dialog (type
-`?`) for a full list.
+## Turkish Q keyboard (Türkçe Q)
+
+Turkish Q shortcuts are active by default. `.` searches forward, `:` searches backward, and `g:`
+opens Help. `ı` enters Insert mode, `ğğ` / `üü` follow previous / next links, and `Ctrl+ğ` works like
+Vim's `Ctrl+[` (Escape). `Ctrl+d` and `Ctrl+u` scroll half a page and `Space y p` copies the current
+URL. `n` follows the last search's direction and `N` goes the other way.
+
+Enable **Ignore keyboard layout** to use physical US QWERTY keys. You can still override individual
+keys under **Custom key mappings**. Text fields and search queries take the characters you type.
+
+While the Find box is focused, `Ctrl+x` switches between literal text and regex for the current
+search. The HUD shows **Regex** when regex is active.
+
+## Jira issue shortcuts
+
+Press `gm` for MGM or `gM` (`g`, then Shift+M) for MOS. Enter opens the issue in a new tab. For MGM,
+enter the last three digits. With the default prefix `66`, `248` opens `MGM-66248` and `7` opens
+`MGM-66007`. For MOS, enter the full number or paste the issue key. `12345` and `MOS-12345` both
+open `MOS-12345`.
+
+In the MGM panel, press `Alt+p` to edit the prefix and Enter to save it to the local browser profile.
 
 ## Custom Key Mappings
 
@@ -130,8 +149,7 @@ Enter one of the following key mapping statements per line:
 
 Examples:
 
-* `map <c-d> scrollPageDown` maps ctrl+d to scrolling the page down. Chrome's default behavior of
-  showing a bookmark dialog is suppressed.
+* `map <c-d> scrollFullPageDown` makes ctrl+d scroll one full page instead of half a page.
 * `map r reload hard` maps the r key to reloading the page, and also includes the "hard" option to
   hard-reload the page.
 * `unmap <c-d>` removes any mapping for ctrl+d and restores Chrome's default behavior.

@@ -66,6 +66,14 @@ const Vomnibar = {
     });
   },
 
+  openMgmIssue(sourceFrameId) {
+    this.open(sourceFrameId, { jiraProject: "MGM" });
+  },
+
+  openMosIssue(sourceFrameId) {
+    this.open(sourceFrameId, { jiraProject: "MOS" });
+  },
+
   init() {
     if (!this.vomnibarUI) {
       this.vomnibarUI = new UIComponent();
@@ -113,6 +121,10 @@ const Vomnibar = {
       return;
     }
 
+    this.vomnibarUI.iframeElement.classList.toggle(
+      "vimium-jira-frame",
+      vomnibarShowOptions.jiraProject != null,
+    );
     this.vomnibarUI.show(
       Object.assign(vomnibarShowOptions, { name: "activate", typedText }),
       { sourceFrameId, focus: true },

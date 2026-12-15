@@ -75,4 +75,24 @@ context("hud page", () => {
     assert.equal("the", document.querySelector("#hud-find-input").textContent);
     assert.equal("the", messages.at(-1).query);
   });
+
+  should("toggle regex with Ctrl+x without changing the query text", async () => {
+    const messages = [];
+    await UIComponentMessenger.registerPortWithOwnerPage({
+      data: (await chrome.storage.session.get("vimiumSecret")).vimiumSecret,
+      ports: [{ postMessage: (event) => messages.push(event) }],
+    });
+    hudPage.handlers.showFindMode();
+    const input = document.querySelector("#hud-find-input");
+    input.textContent = "İstan.*";
+
+    const shortcut = newKeyEvent({ key: "x", ctrlKey: true });
+    assert.equal(false, hudPage.onKeyEvent(shortcut));
+    assert.equal({ name: "search", query: "İstan.*", regexOverride: true }, messages.at(-1));
+    hudPage.onKeyEvent({ ...shortcut, repeat: true });
+    assert.equal(true, messages.at(-1).regexOverride);
+    assert.equal(false, hudPage.onKeyEvent(shortcut));
+    assert.equal({ name: "search", query: "İstan.*", regexOverride: false }, messages.at(-1));
+    assert.equal("İstan.*", input.textContent);
+  });
 });

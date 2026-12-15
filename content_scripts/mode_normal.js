@@ -128,10 +128,10 @@ const NormalModeCommands = {
     Scroller.scrollBy("y", Settings.get("scrollStepSize") * count);
   },
   scrollPageUp(count) {
-    Scroller.scrollBy("y", "viewSize", (-1 / 2) * count);
+    Scroller.scrollBy("y", "viewSize", -0.5 * count, false);
   },
   scrollPageDown(count) {
-    Scroller.scrollBy("y", "viewSize", (1 / 2) * count);
+    Scroller.scrollBy("y", "viewSize", 0.5 * count, false);
   },
   scrollFullPageUp(count) {
     Scroller.scrollBy("y", "viewSize", -1 * count);
@@ -387,6 +387,8 @@ const NormalModeCommands = {
   "Vomnibar.activateCommandSelection": Vomnibar.activateCommandSelection.bind(Vomnibar),
   "Vomnibar.activateEditUrl": Vomnibar.activateEditUrl.bind(Vomnibar),
   "Vomnibar.activateEditUrlInNewTab": Vomnibar.activateEditUrlInNewTab.bind(Vomnibar),
+  "Vomnibar.openMgmIssue": Vomnibar.openMgmIssue.bind(Vomnibar),
+  "Vomnibar.openMosIssue": Vomnibar.openMosIssue.bind(Vomnibar),
 
   "Marks.activateCreateMode": Marks.activateCreateMode.bind(Marks),
   "Marks.activateGotoMode": Marks.activateGotoMode.bind(Marks),

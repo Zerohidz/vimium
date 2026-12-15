@@ -53,6 +53,11 @@ export function onKeyEvent(event) {
       exitEventIsEnter: event.key === "Enter",
       exitEventIsEscape: KeyboardUtils.isEscape(event),
     });
+  } else if (KeyboardUtils.getKeyCharString(event) === "<c-x>" && !event.isComposing) {
+    if (!event.repeat) {
+      findMode.regexOverride = !(findMode.regexOverride ?? findMode.isRegex);
+      findMode.executeQuery({});
+    }
   } else if (event.key === "ArrowUp") {
     rawQuery = FindModeHistory.getQuery(findMode.historyIndex + 1);
     if (rawQuery) {
@@ -117,7 +122,7 @@ export const handlers = {
     setMessageName(el, null);
   },
 
-  showFindMode({ reverse } = {}) {
+  showFindMode({ reverse, isRegex = false } = {}) {
     let executeQuery;
     const hudEl = document.querySelector("#hud");
     hudEl.classList.add("hud-find");
@@ -150,12 +155,17 @@ export const handlers = {
         }
         // Replace \u00A0 (&nbsp;) with a normal space.
         findMode.rawQuery = inputEl.textContent.replace("\u00A0", " ");
-        UIComponentMessenger.postMessage({ name: "search", query: findMode.rawQuery });
+        UIComponentMessenger.postMessage({
+          name: "search",
+          query: findMode.rawQuery,
+          regexOverride: findMode.regexOverride,
+        });
       },
     );
 
     const countEl = document.createElement("span");
     countEl.id = "hud-match-count";
+    countEl.textContent = isRegex ? "Regex" : "";
     countEl.style.float = "right";
     hudEl.appendChild(countEl);
     Utils.setTimeout(TIME_TO_WAIT_FOR_IPC_MESSAGES, function () {
@@ -172,6 +182,7 @@ export const handlers = {
       historyIndex: -1,
       partialQuery: "",
       rawQuery: "",
+      isRegex,
       executeQuery,
       // The length of the text typed into the page before this input had the focus.
       typedInPageLength: 0,
@@ -192,7 +203,7 @@ export const handlers = {
     findMode.executeQuery({});
   },
 
-  updateMatchesCount({ matchCount, showMatchText }) {
+  updateMatchesCount({ matchCount, showMatchText, isRegex = false }) {
     const countEl = document.querySelector("#hud-match-count");
     // Don't do anything if we're not in find mode.
     if (countEl == null) {
@@ -205,7 +216,8 @@ export const handlers = {
     const countText = matchCount > 0
       ? ` (${matchCount} Match${matchCount === 1 ? "" : "es"})`
       : " (No matches)";
-    countEl.textContent = showMatchText ? countText : "";
+    findMode.isRegex = isRegex;
+    countEl.textContent = (isRegex ? "Regex" : "") + (showMatchText ? countText : "");
   },
 
   copyToClipboard(message) {

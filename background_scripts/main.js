@@ -25,6 +25,13 @@ import * as TabOperations from "./tab_operations.js";
 // chrome.storage.session will be null in content scripts.
 chrome.storage.session.setAccessLevel({ accessLevel: "TRUSTED_AND_UNTRUSTED_CONTEXTS" });
 
+chrome.commands.onCommand.addListener((command, tab) => {
+  const key = { halfPageDown: "<c-d>", halfPageUp: "<c-u>" }[command];
+  if (key && tab?.id != null) {
+    chrome.tabs.sendMessage(tab.id, { handler: "runBrowserShortcut", key }).catch(() => {});
+  }
+});
+
 // This is exported for use by "marks.js".
 globalThis.tabLoadedHandlers = {}; // tabId -> function()
 
@@ -844,14 +851,15 @@ async function showUpgradeMessageIfNecessary(onInstalledDetails) {
   // notifications enabled from your browser (e.g. in Notification Settings in OSX), then
   // chrome.notification.create will succeed, but you won't see it.
   const notificationId = "VimiumUpgradeNotification";
+  const { name, icons } = chrome.runtime.getManifest();
   await chrome.notifications.create(
     notificationId,
     {
       type: "basic",
-      iconUrl: chrome.runtime.getURL("icons/icon128.png"),
-      title: "Vimium Upgrade",
+      iconUrl: chrome.runtime.getURL(icons[128]),
+      title: `${name} Upgrade`,
       message:
-        `Vimium has been upgraded to version ${currentVersion}. Click here for more information.`,
+        `${name} has been upgraded to version ${currentVersion}. Click here for more information.`,
       isClickable: true,
     },
   );

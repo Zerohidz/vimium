@@ -102,16 +102,15 @@ Run `./make.js run-firefox-dev`.
 * Run it again to reload Vimium after changing its code.
   * Firefox removes temporary add-ons when it quits, so running it again also reinstalls Vimium
     after a restart.
-* manifest.json has keys for both Chrome and Firefox, so the same directory loads in both.
-  * `./make.js package` removes the other browser's keys from each store build.
+* The command prepares a Firefox-compatible copy in `dist/firefox-dev`.
 
-You can also load Vimium by hand:
+After preparing the Firefox copy, you can also load it by hand:
 
 1. Open Firefox
 1. Enter "about:debugging" in the URL bar
 1. Click "This Firefox" on the left side
 1. Click "Load Temporary Add-on"
-1. Open the Vimium directory you've cloned from Github, and select any file inside.
+1. Select `dist/firefox-dev/manifest.json`.
 
 ### Running the tests
 
