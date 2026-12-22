@@ -499,6 +499,8 @@ const defaultKeyMappings = {
   ":": "Vomnibar.activateCommandSelection",
   "ge": "Vomnibar.activateEditUrl",
   "gE": "Vomnibar.activateEditUrlInNewTab",
+  "gm": "Vomnibar.openMgmIssue",
+  "gM": "Vomnibar.openMosIssue",
 
   // Navigating history
   "h": "goBack",
@@ -530,7 +532,6 @@ const defaultKeyMappings = {
   "`": "Marks.activateGotoMode",
 
   // Misc
-  "gm": "passKey",
   "g?": "showHelp",
   "gs": "toggleViewSource",
 };

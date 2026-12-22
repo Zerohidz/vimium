@@ -125,6 +125,18 @@ keys under **Custom key mappings**. Text fields and search queries take the char
 While the Find box is focused, `Ctrl+x` switches between literal text and regex for the current
 search. The HUD shows **Regex** when regex is active.
 
+## Jira issue shortcuts
+
+Press `gm` for MGM or `gM` (`g`, then Shift+M) for MOS. Enter opens the issue in a new tab. For MGM,
+enter the last three digits. With the default prefix `66`, `248` opens `MGM-66248` and `7` opens
+`MGM-66007`. For MOS, enter the full number or paste the issue key. `12345` and `MOS-12345` both
+open `MOS-12345`.
+
+In the MGM panel, press `Alt+p` to edit the prefix and Enter to save it to the local browser profile.
+
+This fork includes a new tab page with web search through the browser’s default search engine. Press
+`Esc` to leave the page’s search field, then `gm` or `gM` to open the corresponding Jira panel.
+
 ## Custom Key Mappings
 
 You may remap or unmap any of the default key bindings in the "Custom key mappings" on the options

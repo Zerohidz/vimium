@@ -82,12 +82,8 @@ class KeyHandlerMode extends Mode {
       HintCoordinator.mouseOutOfLastClickedElement();
       return this.continueBubbling;
     } else if (this.isMappedKey(keyChar)) {
-      const result = this.handleKeyChar(keyChar);
-      if (result === this.passEventToPage) {
-        // Let other window listeners see the trusted key without sending it down to the page.
-        event.stopPropagation();
-      }
-      return result;
+      this.handleKeyChar(keyChar);
+      return this.suppressEvent;
     } else if (this.isCountKey(keyChar)) {
       const digit = parseInt(keyChar);
       this.reset(this.keyState.length === 1 ? (this.countPrefix * 10) + digit : digit);
@@ -153,20 +149,12 @@ class KeyHandlerMode extends Mode {
       const command = this.keyState[0];
       const count = this.countPrefix > 0 ? this.countPrefix : null;
       this.reset();
-      if (command.command === "passKey") return this.passEventToPage;
       this.commandHandler({ command, count });
       if ((this.options.count != null) && (--this.options.count <= 0)) {
         this.exit();
       }
-    } else if (this.hasPassKeyBinding(this.keyState[0])) {
-      return this.passEventToPage;
     }
     return this.suppressEvent;
-  }
-
-  hasPassKeyBinding(mapping) {
-    if (mapping.command != null) return mapping.command === "passKey";
-    return Object.values(mapping).some((child) => this.hasPassKeyBinding(child));
   }
 }
 

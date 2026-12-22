@@ -1,0 +1,53 @@
+:root {
+  color-scheme: light dark;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+body {
+  display: grid;
+  min-height: 100dvh;
+  margin: 0;
+  place-items: center;
+}
+
+main {
+  width: min(32rem, calc(100% - 2rem));
+}
+
+main:focus {
+  outline: none;
+}
+
+main form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+}
+
+main label {
+  grid-column: 1 / -1;
+  font-size: 1.25rem;
+  font-weight: 650;
+}
+
+main input,
+main button {
+  border: 1px solid GrayText;
+  border-radius: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  font: inherit;
+}
+
+dialog {
+  box-sizing: border-box;
+  width: min(430px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  box-shadow: 0 24px 80px #071f2a4d;
+}
+
+dialog::backdrop {
+  background: #101b2bb0;
+}

@@ -1,0 +1,105 @@
+.jira-panel {
+  color-scheme: light;
+  padding: 26px;
+  color: #15211e;
+  background: #fff;
+  font: 15px/1.45 system-ui, sans-serif;
+}
+
+.jira-panel * {
+  box-sizing: border-box;
+}
+
+.jira-panel header,
+.jira-panel footer {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.jira-panel header {
+  justify-content: space-between;
+}
+
+.jira-panel footer {
+  flex-wrap: wrap;
+}
+
+.jira-panel h1 {
+  margin: 0;
+  color: #15211e;
+  font-size: 25px;
+  font-weight: 720;
+  line-height: 1.2;
+}
+
+.jira-panel label {
+  display: block;
+  margin: 21px 0 7px;
+  font-weight: 650;
+}
+
+#jira-panel input {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 10px 12px;
+  border: 1px solid #92a49d;
+  border-radius: 9px;
+  color: #15211e;
+  background: #fff;
+  box-shadow: none;
+  font: 17px/1.4 ui-monospace, monospace;
+}
+
+#jira-panel input:focus {
+  outline: 2px solid #137d60;
+  outline-offset: 2px;
+}
+
+.jira-panel [role="status"] {
+  min-height: 1.45em;
+  margin: 9px 0 18px;
+  overflow-wrap: anywhere;
+  color: #405951;
+}
+
+.jira-panel button {
+  padding: 7px 10px;
+  border: 1px solid #bfcfc8;
+  border-radius: 8px;
+  color: #174b3c;
+  background: #fff;
+  font: 650 13px/1.4 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.jira-panel button:hover {
+  background: #eef8f4;
+}
+
+.jira-panel button[type="submit"] {
+  border-color: #105c47;
+  color: #fff;
+  background: #105c47;
+}
+
+.jira-panel button[type="submit"]:hover {
+  background: #084534;
+}
+
+.jira-panel button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.jira-panel .jira-close {
+  padding: 3px 9px;
+  font-size: 20px;
+  line-height: 1.15;
+}
+
+.jira-panel[hidden],
+.jira-panel [hidden] {
+  display: none;
+}

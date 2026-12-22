@@ -43,6 +43,26 @@ ul {
   border-bottom: 1px solid #c6c9ce;
 }
 
+#vomnibar-search-area[hidden] {
+  display: none;
+}
+
+html:has(#jira-panel:not([hidden])) {
+  background: #101b2bb0;
+}
+
+#vomnibar:has(#jira-panel:not([hidden])) {
+  width: min(430px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  box-shadow: 0 24px 80px #071f2a4d;
+}
+
 #vomnibar ul {
   border-radius: 0 0 4px 4px;
 }

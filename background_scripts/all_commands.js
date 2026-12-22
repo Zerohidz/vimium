@@ -169,14 +169,6 @@ const list = [
   },
 
   {
-    name: "passKey",
-    desc: "Let other listeners handle this key sequence",
-    group: "navigation",
-    advanced: true,
-    noRepeat: true,
-  },
-
-  {
     name: "passNextKey",
     desc: "Pass the next key to the page",
     options: {
@@ -360,6 +352,22 @@ const list = [
   {
     name: "Vomnibar.activateTabSelection",
     desc: "Search through your open tabs",
+    group: "vomnibar",
+    topFrame: true,
+    noRepeat: true,
+  },
+
+  {
+    name: "Vomnibar.openMgmIssue",
+    desc: "Open an MGM Jira issue by its last three digits",
+    group: "vomnibar",
+    topFrame: true,
+    noRepeat: true,
+  },
+
+  {
+    name: "Vomnibar.openMosIssue",
+    desc: "Open a MOS Jira issue by its number",
     group: "vomnibar",
     topFrame: true,
     noRepeat: true,

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Yeni sekme</title>
+    <link rel="stylesheet" href="jira_newtab.css">
+    <link rel="stylesheet" href="jira_panel.css">
+    <script type="module" src="jira_newtab.js"></script>
+  </head>
+  <body>
+    <main tabindex="-1">
+      <form role="search">
+        <label for="query">Web’de ara</label>
+        <input id="query" name="query" type="search" autocomplete="off" required>
+        <button type="submit">Ara</button>
+      </form>
+    </main>
+    <dialog aria-labelledby="jira-title">
+      <form id="jira-panel" class="jira-panel" hidden></form>
+    </dialog>
+  </body>
+</html>
