@@ -31,6 +31,8 @@ class NormalMode extends KeyHandlerMode {
   }
 
   commandHandler({ command: registryEntry, count }) {
+    // This mapping only has an effect while processing a real key event.
+    if (registryEntry.command === "passKey") return;
     if (registryEntry.command === "Vomnibar.activateCommandSelection") {
       // Store the raw count so the Vomnibar can propagate it to the selected command.
       registryEntry.options.prefixCount = count;

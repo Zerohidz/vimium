@@ -169,6 +169,14 @@ const list = [
   },
 
   {
+    name: "passKey",
+    desc: "Let other listeners handle this key sequence",
+    group: "navigation",
+    advanced: true,
+    noRepeat: true,
+  },
+
+  {
     name: "passNextKey",
     desc: "Pass the next key to the page",
     options: {

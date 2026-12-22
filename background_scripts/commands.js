@@ -530,6 +530,7 @@ const defaultKeyMappings = {
   "`": "Marks.activateGotoMode",
 
   // Misc
+  "gm": "passKey",
   "g?": "showHelp",
   "gs": "toggleViewSource",
 };
