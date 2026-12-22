@@ -103,63 +103,6 @@ context("vomnibar page", () => {
     assert.equal("example", query);
   });
 
-  should("open Jira issues in new tabs with an editable prefix only for MGM", async () => {
-    const sent = [];
-    const local = { "jiraIssuePrefix:MOS": "12" };
-    const reads = [];
-    stub(chrome.runtime, "sendMessage", testHelper.withPromise((message) => sent.push(message)));
-    stub(chrome.storage.local, "get", testHelper.withPromise((key) => {
-      reads.push(key);
-      return { [key]: local[key] };
-    }));
-    stub(chrome.storage.local, "set", testHelper.withPromise((value) => Object.assign(local, value)));
-    const { form, input } = ui.jiraPanel;
-    const submit = () => form.dispatchEvent(new window.Event("submit", { cancelable: true }));
-    const flush = () => Promise.resolve();
-
-    await vomnibarPage.activate({ jiraProject: "MGM", typedText: "248" });
-    assert.equal("248", input.value);
-    submit();
-    ui.onHidden();
-    assert.equal([{
-      handler: "openUrlInNewTab",
-      url: "https://jira.bilgem.gov.tr/browse/MGM-66248",
-    }], sent);
-
-    await vomnibarPage.activate({ jiraProject: "MGM" });
-    input.dispatchEvent(new window.KeyboardEvent("keydown", {
-      key: "p",
-      code: "KeyP",
-      altKey: true,
-      bubbles: true,
-      cancelable: true,
-    }));
-    assert.equal("66", input.value);
-    input.value = "67";
-    submit();
-    await flush();
-
-    await vomnibarPage.activate({ jiraProject: "MOS" });
-    assert.isTrue(ui.jiraPanel.prefixButton.hidden);
-    assert.equal("Aç", form.querySelector("button[type=submit]").textContent);
-    input.value = "MOS-12345";
-    submit();
-    ui.onHidden();
-    assert.equal("https://jira.bilgem.gov.tr/browse/MOS-12345", sent.at(-1).url);
-
-    await vomnibarPage.activate({ jiraProject: "MOS", typedText: "7" });
-    submit();
-    ui.onHidden();
-    assert.equal("https://jira.bilgem.gov.tr/browse/MOS-7", sent.at(-1).url);
-
-    await vomnibarPage.activate({ jiraProject: "MGM", typedText: "248" });
-    submit();
-    ui.onHidden();
-    assert.equal("https://jira.bilgem.gov.tr/browse/MGM-67248", sent.at(-1).url);
-    assert.equal(["jiraIssuePrefix:MGM", "jiraIssuePrefix:MGM", "jiraIssuePrefix:MGM"], reads);
-    assert.isTrue(sent.every((message) => message.handler === "openUrlInNewTab"));
-  });
-
   // This test covers #4396.
   should("not treat javascript keywords as user-defined search engines", () => {
     ui.setQuery("constructor "); // "constructor" is a built-in JS property

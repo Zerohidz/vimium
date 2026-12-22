@@ -43,49 +43,6 @@ ul {
   border-bottom: 1px solid #c6c9ce;
 }
 
-#vomnibar-search-area[hidden],
-#jira-panel[hidden] {
-  display: none;
-}
-
-#vomnibar:has(#jira-panel:not([hidden])) {
-  width: calc(100% - 24px);
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  text-align: center;
-  border-radius: 10px;
-}
-
-#jira-panel {
-  padding: 16px;
-}
-
-#jira-panel label {
-  display: block;
-  font-size: 14px;
-  margin-bottom: 8px;
-}
-
-#jira-panel .jira-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-#jira-panel input {
-  width: min(100%, 12ch);
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-
-#jira-panel #jira-status {
-  font-size: 13px;
-  margin-top: 6px;
-}
-
 #vomnibar ul {
   border-radius: 0 0 4px 4px;
 }

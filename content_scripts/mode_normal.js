@@ -387,8 +387,6 @@ const NormalModeCommands = {
   "Vomnibar.activateCommandSelection": Vomnibar.activateCommandSelection.bind(Vomnibar),
   "Vomnibar.activateEditUrl": Vomnibar.activateEditUrl.bind(Vomnibar),
   "Vomnibar.activateEditUrlInNewTab": Vomnibar.activateEditUrlInNewTab.bind(Vomnibar),
-  "Vomnibar.openMgmIssue": Vomnibar.openMgmIssue.bind(Vomnibar),
-  "Vomnibar.openMosIssue": Vomnibar.openMosIssue.bind(Vomnibar),
 
   "Marks.activateCreateMode": Marks.activateCreateMode.bind(Marks),
   "Marks.activateGotoMode": Marks.activateGotoMode.bind(Marks),

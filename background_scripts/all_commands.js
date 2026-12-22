@@ -358,22 +358,6 @@ const list = [
   },
 
   {
-    name: "Vomnibar.openMgmIssue",
-    desc: "Open an MGM Jira issue by its last three digits",
-    group: "vomnibar",
-    topFrame: true,
-    noRepeat: true,
-  },
-
-  {
-    name: "Vomnibar.openMosIssue",
-    desc: "Open a MOS Jira issue by its number",
-    group: "vomnibar",
-    topFrame: true,
-    noRepeat: true,
-  },
-
-  {
     name: "Vomnibar.activateEditUrl",
     desc: "Edit the current URL",
     group: "vomnibar",
