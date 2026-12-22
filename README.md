@@ -134,8 +134,7 @@ open `MOS-12345`.
 
 In the MGM panel, press `Alt+p` to edit the prefix and Enter to save it to the local browser profile.
 
-This fork includes a new tab page with web search through the browser’s default search engine. Press
-`Esc` to leave the page’s search field, then `gm` or `gM` to open the corresponding Jira panel.
+The Jira key sequences work on web pages where Vimium runs.
 
 ## Custom Key Mappings
 

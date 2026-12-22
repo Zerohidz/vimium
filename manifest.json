@@ -9,7 +9,6 @@
     "128": "icons/icon128.png"
   },
   "minimum_chrome_version": "117.0",
-  "chrome_url_overrides": { "newtab": "pages/jira_newtab.html" },
   "commands": {
     "halfPageDown": {
       "suggested_key": { "default": "Ctrl+D", "mac": "MacCtrl+D" },
